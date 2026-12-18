@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCA calculator | Future Edge Group</title>
+<style>
+body{background:#f4f6f8;color:#0b3837;font:16px/1.6 system-ui,sans-serif;margin:0}main{max-width:1100px;margin:auto;padding:4vw} h1{font:600 clamp(35px,5vw,58px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:14px 0} main>p,footer{max-width:780px;margin:18px 0 30px}a{color:#075e55} small{font-weight:650;text-transform:uppercase;letter-spacing:.1em}footer{margin-top:36px}
+/*STYLES*/
+</style>
+</head>
+<body>
+<main>
+<small>Future Edge Group · Regular investing</small>
+<h1>DCA calculator</h1>
+<p>Compare regular purchases with investing the same budget upfront. Enter a price for each purchase to see what you would own and what it would cost.</p>
+<noscript>Enable JavaScript to change inputs and save your results.</noscript>
+<div id="app"><!--APP--></div>
+<footer><h2>How does the purchase price affect the result?</h2><p>Invest $500 at each of $100, $80 and $120. You buy 5, 6.25 and 4.1667 units. At the last price, those units are worth $1,850. Investing all $1,500 at $100 gives you 15 units worth $1,800. A different price path can reverse the outcome.</p><p>Divide each payment after its order cost by that period’s price. Add the units and multiply by the last price. Average cost includes fees. The chart counts unused cash at face value and assumes the whole budget was available on day one. For someone investing a paycheck as it arrives, the upfront comparison may be unavailable.</p>
+<p>Each price represents one equally spaced purchase, including the last one. Fractional units are allowed. The example uses fictional prices, excludes dividends, spreads, tax and interest on cash, and makes no prediction about future prices.</p><p>Educational illustration only. Keep exported files private.</p>
+<a href="https://github.com/TheFutureEdge/dca-calculator">Source code</a> · <a href="https://ipulseai.com/tools/dca-calculator">Open on iPulse AI</a> · <a href="https://www.investor.gov/introduction-investing/investing-basics/glossary/dollar-cost-averaging">Definition at Investor.gov</a></footer>
+</main>
+<script type="module">
+/*LOGIC*/
+mountCalculator(document.getElementById('app'))
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCA calculator | Future Edge Group</title>
+<style>
+body{background:#f4f6f8;color:#0b3837;font:16px/1.6 system-ui,sans-serif;margin:0}main{max-width:1100px;margin:auto;padding:4vw} h1{font:600 clamp(35px,5vw,58px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:14px 0} main>p,footer{max-width:780px;margin:18px 0 30px}a{color:#075e55} small{font-weight:650;text-transform:uppercase;letter-spacing:.1em}footer{margin-top:36px}
+.dca-tool{--accent:#075e55;--ink:#0b3837;--mint:#a3f1ce;display:grid;grid-template-columns:minmax(320px,0.82fr) minmax(0,1.45fr);gap:20px;color:#1a3141;color-scheme:light;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:0}
+.dca-tool *{box-sizing:border-box}
+.dca-tool :is(p,h2,h3,dl,dd){margin:0;line-height:1.45}
+.dca-tool :is(h2,h3,caption){font:680 18px/1.35 system-ui,sans-serif;letter-spacing:-.015em}
+.dca-tool .wealth-controls,.dca-tool .wealth-chart,.dca-tool .wealth-scroll{border:1px solid #d8e2e7;border-radius:18px;background:white;min-width:0;box-shadow:0 5px 24px #172e4010}
+.dca-tool .wealth-controls{align-self:start;padding:clamp(15px,2vw,24px);display:grid;gap:18px}
+.dca-tool p,.dca-tool .wealth-axis{color:#506472;font-size:13px}
+.dca-tool :is(.wealth-scenarios,.wealth-actions,.wealth-legend){display:flex;flex-wrap:wrap;gap:8px}
+.dca-tool button{cursor:pointer;background:#fff;border:1px solid #9db2bd;border-radius:10px;color:var(--accent);padding:8px 11px;min-height:42px;font:650 13px/1.3 system-ui}
+.dca-tool button:hover{background:#eef4f6}
+.dca-tool button[data-export]{background:var(--accent);color:white;border-color:var(--accent);flex:1}
+.dca-tool button:disabled{opacity:.55;cursor:not-allowed}
+.dca-tool .wealth-fields{display:grid;gap:13px}
+.dca-tool label,.dca-tool .wealth-grid{font-size:14px;font-weight:630;display:grid;gap:6px;min-width:0}
+.dca-tool :is(input,textarea){min-width:0;width:100%;max-width:100%;font:500 16px/1.45 system-ui;padding:10px;border:1px solid #9db2bd;border-radius:9px;background:#f9fbfc;color:#152e40;resize:vertical;appearance:textfield}
+.dca-tool input::-webkit-inner-spin-button{appearance:none}
+.dca-tool :focus-visible{outline:3px solid #1175b0;outline-offset:2px}
+.dca-tool .wealth-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dca-tool .wealth-output,.dca-tool [data-results]{min-width:0}
+.dca-tool [data-results]{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+.dca-tool .wealth-lead{background:var(--ink);color:white;padding:clamp(18px,3vw,30px);border-radius:18px;overflow-wrap:anywhere}
+.dca-tool .wealth-lead h3,.dca-tool dt{font:520 14px/1.4 system-ui;color:#e5eff7}
+.dca-tool .wealth-lead>strong{display:block;font:630 clamp(28px,4.4vw,49px)/1.18 system-ui;letter-spacing:-.045em;color:var(--mint);margin:6px 0}
+.dca-tool .wealth-lead p{color:white;font-size:15px}
+.dca-tool dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;border-top:1px solid #ffffff42;padding-top:16px}
+.dca-tool dd{font-size:17px;font-weight:620}
+.dca-tool .wealth-chart{padding:18px}
+.dca-tool svg{width:100%;height:auto;display:block}
+.dca-tool .wealth-axis{display:flex;justify-content:space-between}
+.dca-tool .wealth-legend{margin:8px 0;font-size:13px;gap:20px}
+.dca-tool .wealth-legend b:before{content:'';display:inline-block;width:24px;border-top:3px solid var(--accent);vertical-align:middle;margin-right:6px}
+.dca-tool .wealth-legend b+b:before{border-top:3px dashed #aa4a16}
+.dca-tool .wealth-scroll{overflow:auto;max-height:365px}
+.dca-tool table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%;white-space:nowrap;text-align:right;color:#213949}
+.dca-tool caption{text-align:left;padding:16px;position:sticky;left:0;width:max-content}
+.dca-tool :is(th,td){padding:11px 13px;border-top:1px solid #e3e9ec;text-align:right}
+.dca-tool th:first-child{text-align:left;position:sticky;left:0;background:white}
+.dca-tool thead th,.dca-tool thead th:first-child{position:sticky;top:0;background:#eaf0f4;z-index:1}
+.dca-tool thead th:first-child{z-index:2}
+.dca-tool .wealth-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.dca-tool .wealth-error{border-left:4px solid #b5471b;background:#fff3e8;color:#7c2e10;padding:18px}
+@media(max-width:800px){.dca-tool{grid-template-columns:minmax(0,1fr);gap:14px}.dca-tool .wealth-controls{gap:14px}.dca-tool .wealth-lead dl{grid-template-columns:1fr 1fr}}
+
+</style>
+</head>
+<body>
+<main>
+<small>Future Edge Group · Regular investing</small>
+<h1>DCA calculator</h1>
+<p>Compare regular purchases with investing the same budget upfront. Enter a price for each purchase to see what you would own and what it would cost.</p>
+<noscript>Enable JavaScript to change inputs and save your results.</noscript>
+<div id="app"><div class="dca-tool"><div class="wealth-controls">
+    <h2>Try a scenario</h2><div class="wealth-scenarios"><button type="button" data-scenario="0">Recovery</button><button type="button" data-scenario="1">Rising prices</button><button type="button" data-scenario="2">Falling prices</button></div>
+    <div class="wealth-fields"><label>Amount per purchase ($)<input type="number" autocomplete="off" inputmode="decimal" step="any" name="amount" value="500" aria-label="Amount per purchase ($)" required></label><label>Cost per order ($)<input type="number" autocomplete="off" inputmode="decimal" step="any" name="fee" value="0" aria-label="Cost per order ($)" required></label><label>Prices in purchase order ($)<textarea name="prices" rows="4" spellcheck="false" aria-describedby="dca-format">100, 88, 75, 81, 93, 110</textarea></label>
+    <p id="dca-format">Use commas or a new line between prices. Omit thousands separators. Each price adds one purchase.</p></div>
+    <div class="wealth-actions"><button type="button" data-export>Download CSV</button><button type="button" data-reset>Reset</button></div>
+    <p>Calculated on this device. The CSV contains your figures.</p></div>
+    <div class="wealth-output"><div role="status" aria-atomic="true" class="wealth-status"></div>
+    <div data-results><div class="wealth-lead"><h3>Final value with DCA</h3><strong>$3,678.74</strong><p>$378.74 ahead of the upfront purchase.</p>
+    <dl><div><dt>Invested</dt><dd>$3,000.00</dd></div><div><dt>Upfront value</dt><dd>$3,300.00</dd></div><div><dt>Average cost</dt><dd>$89.704541</dd></div><div><dt>Units bought</dt><dd>33.44312299</dd></div><div><dt>DCA gain / loss</dt><dd>$678.74</dd></div><div><dt>Order costs</dt><dd>$0.00</dd></div></dl></div><div class="wealth-chart"><h3>Portfolio value</h3>
+    <div class="wealth-legend"><b>DCA + cash</b><b>Upfront</b></div>
+    <p>$3,678.74</p>
+    <svg viewBox="0 0 520 154" width="520" height="154" aria-label="Comparison by purchase. Values are listed in the table." role="img">
+      <path d="M6 9H514 M6 55H514 M6 101H514 M6 147H514" stroke="#d7e1e5" fill="none"/>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" points="6.00,34.46 107.60,36.71 209.20,41.92 310.80,38.02 412.40,27.43 514.00,9.00"/>
+      <polyline fill="none" stroke="#aa4a16" stroke-width="3" stroke-dasharray="7 5" points="6.00,34.46 107.60,47.97 209.20,62.60 310.80,55.84 412.40,42.34 514.00,23.21"/>
+    </svg>
+    <div class="wealth-axis"><span>$0 · Purchase 1</span><span>Purchase 6</span></div>
+  </div><div class="wealth-scroll" role="region" tabindex="0" aria-label="Purchase breakdown"><table>
+    <caption>Purchase breakdown</caption><thead><tr><th scope="col">Order</th><th scope="col">Price</th><th scope="col">Units bought</th><th scope="col">Units held</th><th scope="col">Average cost</th><th scope="col">Holdings</th><th scope="col">Cash left</th><th scope="col">Upfront value</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>$100.00</td><td>5</td><td>5</td><td>$100.00</td><td>$500.00</td><td>$2,500.00</td><td>$3,000.00</td></tr><tr><th scope="row">2</th><td>$88.00</td><td>5.68181818</td><td>10.68181818</td><td>$93.617021</td><td>$940.00</td><td>$2,000.00</td><td>$2,640.00</td></tr><tr><th scope="row">3</th><td>$75.00</td><td>6.66666667</td><td>17.34848485</td><td>$86.462882</td><td>$1,301.14</td><td>$1,500.00</td><td>$2,250.00</td></tr><tr><th scope="row">4</th><td>$81.00</td><td>6.17283951</td><td>23.52132435</td><td>$85.029226</td><td>$1,905.23</td><td>$1,000.00</td><td>$2,430.00</td></tr><tr><th scope="row">5</th><td>$93.00</td><td>5.37634409</td><td>28.89766844</td><td>$86.51217</td><td>$2,687.48</td><td>$500.00</td><td>$2,790.00</td></tr><tr><th scope="row">6</th><td>$110.00</td><td>4.54545455</td><td>33.44312299</td><td>$89.704541</td><td>$3,678.74</td><td>$0.00</td><td>$3,300.00</td></tr></tbody></table></div></div></div></div></div>
+<footer><h2>How does the purchase price affect the result?</h2><p>Invest $500 at each of $100, $80 and $120. You buy 5, 6.25 and 4.1667 units. At the last price, those units are worth $1,850. Investing all $1,500 at $100 gives you 15 units worth $1,800. A different price path can reverse the outcome.</p><p>Divide each payment after its order cost by that period’s price. Add the units and multiply by the last price. Average cost includes fees. The chart counts unused cash at face value and assumes the whole budget was available on day one. For someone investing a paycheck as it arrives, the upfront comparison may be unavailable.</p>
+<p>Each price represents one equally spaced purchase, including the last one. Fractional units are allowed. The example uses fictional prices, excludes dividends, spreads, tax and interest on cash, and makes no prediction about future prices.</p><p>Educational illustration only. Keep exported files private.</p>
+<a href="https://github.com/TheFutureEdge/dca-calculator">Source code</a> · <a href="https://ipulseai.com/tools/dca-calculator">Open on iPulse AI</a> · <a href="https://www.investor.gov/introduction-investing/investing-basics/glossary/dollar-cost-averaging">Definition at Investor.gov</a></footer>
+</main>
+<script type="module">
+/** Compare equal beginning-of-period purchases with investing all available cash at the first price. */
+function calculate({ amount, fee = 0, prices } = {}) {
+  // Inputs are amounts in a single currency, fees per order and prices per unit.
+  if (!Array.isArray(prices) || prices.length < 2 || prices.length > 600 ||
+      Array.from(prices).some(p => !Number.isFinite(p) || p < .000001 || p > 1e9)) {
+    throw new RangeError('Enter 2 to 600 prices from 0.000001 to 1 billion, one per period.')
+  }
+  if (!Number.isFinite(amount) || amount < .01 || amount > 1e8)
+    throw new RangeError('Enter a periodic amount between 0.01 and 100 million.')
+  if (!Number.isFinite(fee) || fee < 0 || fee >= amount)
+    throw new RangeError('The cost per purchase must be zero or more and less than the amount invested.')
+  const budget = amount * prices.length
+  const lumpUnits = (budget - fee) / prices[0]
+  let units = 0
+  const rows = prices.map((price, i) => {
+    const bought = (amount - fee) / price
+    units += bought
+    const deposits = (i + 1) * amount
+    const value = units * price
+    return { period:i + 1, price, bought, units, deposits, averageCost:deposits / units,
+      value, uninvested:budget - deposits, total:value + (budget - deposits), lump:lumpUnits * price }
+  })
+  const { value, lump, averageCost } = rows.at(-1)
+  return { budget, units, averageCost, value, lump, fees:fee * prices.length, gain:value - budget,
+    difference:value - lump, rows }
+}
+
+
+
+const money = (n,precise=false) => n.toLocaleString('en-US', {style:'currency',currency:'USD',maximumFractionDigits:precise ? 6 : 2})
+const decimal = n => n.toLocaleString('en-US',{maximumFractionDigits:8})
+function input(key,label,value,compact=false) {
+  const field = `<input type="number" autocomplete="off" inputmode="decimal" step="any" name="${key}" value="${value}" aria-label="${label}" required>`
+  return compact ? field : '<label>'+label+field+'</label>'
+}
+function summary(label,amount,sub,details) {
+  return `<div class="wealth-lead"><h3>${label}</h3><strong>${amount}</strong><p>${sub}</p>
+    <dl>${details.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')}</dl></div>`
+}
+function table(caption,labels,rows) {
+  return `<div class="wealth-scroll" role="region" tabindex="0" aria-label="${caption}"><table>
+    <caption>${caption}</caption><thead><tr>${labels.map(x=>'<th scope="col">'+x+'</th>').join('')}</tr></thead>
+    <tbody>${rows.map(row=>'<tr><th scope="row">'+row[0]+'</th>'+row.slice(1).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+}
+function graph(rows,a,b,labelA,labelB,period) {
+  const ceiling = Math.max(...rows.flatMap(r=>[r[a],r[b]])) || 1
+  const points = key=>rows.map((r,i)=>(6+i*508/(rows.length-1)).toFixed(2)+','+(147-138*r[key]/ceiling).toFixed(2)).join(' ')
+  const from = rows[0].year ?? 1
+  return `<div class="wealth-chart"><h3>Portfolio value</h3>
+    <div class="wealth-legend"><b>${labelA}</b><b>${labelB}</b></div>
+    <p>${money(ceiling)}</p>
+    <svg viewBox="0 0 520 154" width="520" height="154" aria-label="Comparison by ${period.toLowerCase()}. Values are listed in the table." role="img">
+      <path d="M6 9H514 M6 55H514 M6 101H514 M6 147H514" stroke="#d7e1e5" fill="none"/>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" points="${points(a)}"/>
+      <polyline fill="none" stroke="#aa4a16" stroke-width="3" stroke-dasharray="7 5" points="${points(b)}"/>
+    </svg>
+    <div class="wealth-axis"><span>$0 · ${period} ${from}</span><span>${period} ${from + rows.length-1}</span></div>
+  </div>`
+}
+const examples = [
+  ['Recovery', {amount:500, fee:0, prices:'100, 88, 75, 81, 93, 110'}],
+  ['Rising prices', {amount:500, fee:0, prices:'100, 105, 110, 115, 120, 125'}],
+  ['Falling prices', {amount:500, fee:1, prices:'120, 115, 100, 92, 86, 80'}]
+]
+function fields(d) {
+  return input('amount','Amount per purchase ($)',d.amount)+input('fee','Cost per order ($)',d.fee)+
+    `<label>Prices in purchase order ($)<textarea name="prices" rows="4" spellcheck="false" aria-describedby="dca-format">${d.prices}</textarea></label>
+    <p id="dca-format">Use commas or a new line between prices. Omit thousands separators. Each price adds one purchase.</p>`
+}
+function parse(read) {
+  const prices = read.text('prices').trim().split(/[,\n]/).map(s => {
+    if (!/^(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/.test(s.trim())) throw new RangeError('Use one positive number per price. Check for blank entries.')
+    return Number(s)
+  })
+  return {amount:read.num('amount'), fee:read.num('fee'), prices}
+}
+function report(r) {
+  const difference = Math.abs(r.difference)
+  return summary('Final value with DCA', money(r.value),
+    difference < .005 ? 'Both paths finish together.' : money(difference) + (r.difference>0?' ahead of':' behind')+' the upfront purchase.',
+    [['Invested',money(r.budget)],['Upfront value',money(r.lump)],['Average cost',money(r.averageCost,true)],['Units bought',decimal(r.units)],['DCA gain / loss',money(r.gain)],['Order costs',money(r.fees)]])+
+    graph(r.rows, 'total', 'lump', 'DCA + cash', 'Upfront', 'Purchase')+
+    table('Purchase breakdown',['Order','Price','Units bought','Units held','Average cost','Holdings','Cash left','Upfront value'],
+      r.rows.map(row=>[row.period, money(row.price,true),decimal(row.bought),decimal(row.units),money(row.averageCost,true),money(row.value),money(row.uninvested),money(row.lump)]))
+}
+const csvRows = result => result.rows.map(row=>({...row,feePerOrder:result.fees/result.rows.length}))
+
+function renderCalculator() {
+  const initial = examples[0][1]
+  const read = {text:key=>String(initial[key]),num:key=>initial[key]}
+  return `<div class="dca-tool"><div class="wealth-controls">
+    <h2>Try a scenario</h2><div class="wealth-scenarios">${examples.map(([name],i)=>'<button type="button" data-scenario="'+i+'">'+name+'</button>').join('')}</div>
+    <div class="wealth-fields">${fields(initial)}</div>
+    <div class="wealth-actions"><button type="button" data-export>Download CSV</button><button type="button" data-reset>Reset</button></div>
+    <p>Calculated on this device. The CSV contains your figures.</p></div>
+    <div class="wealth-output"><div role="status" aria-atomic="true" class="wealth-status"></div>
+    <div data-results>${report(calculate(parse(read)))}</div></div></div>`
+}
+function mountCalculator(root) {
+  const out = root.querySelector('[data-results]')
+  const status = root.querySelector('[role=status]')
+  const download = root.querySelector('[data-export]')
+  const field = key => root.querySelector('[name="'+key+'"]')
+  const read = {
+    text:key=>field(key).value,
+    num:key=>{
+      const node=field(key)
+      if (!Number.isFinite(node.valueAsNumber)) throw new RangeError('Enter a number for '+node.getAttribute('aria-label')+'.')
+      return node.valueAsNumber
+    }
+  }
+  function update() {
+    try {
+      const result = calculate(parse(read))
+      // Every dynamic cell comes from the numeric model or a built-in label.
+      out.innerHTML = report(result)
+      status.textContent = out.querySelector('.wealth-lead').firstElementChild.textContent+' '+out.querySelector('strong').textContent
+      status.className = 'wealth-status'
+      download.disabled = false
+      return result
+    } catch(error) {
+      if (!(error instanceof RangeError)) throw error
+      download.disabled = true
+      status.className = 'wealth-error'
+      status.textContent = error.message
+      out.replaceChildren()
+    }
+  }
+  function click(event) {
+    const button = event.target.closest('button')
+    if (!button || !root.contains(button)) return
+    if (button === download) {
+      const result = update()
+      if (!result) return
+      const rows = csvRows(result)
+      const keys = Object.keys(rows[0])
+      const csv = [keys.join(','),...rows.map(row=>keys.map(key=>row[key]).join(','))].join('\r\n')
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
+      a.download = 'dca-calculator.csv'
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(a.href), 1000)
+    } else {
+      const data = examples[Number(button.dataset.scenario ?? 0)][1]
+      for (const [key,v] of Object.entries(data)) field(key).value = String(v)
+      update()
+    }
+  }
+  root.addEventListener('input', update)
+  root.addEventListener('click', click)
+  update()
+  return () => {
+    root.removeEventListener('input',update)
+    root.removeEventListener('click',click)
+  }
+}
+
+mountCalculator(document.getElementById('app'))
+</script>
+</body>
+</html>
