@@ -49,3 +49,7 @@ Run `npm run build` after editing the model, widget, styles or template. Run `np
 Contributions are welcome with a reproducible example and a test. See [security guidance](SECURITY.md) before reporting a problem.
 
 MIT licensed by Future Edge Group FZE.
+
+## Display precision
+
+Monetary results and exported dollar amounts use at most two decimal places. The model retains calculation precision internally.

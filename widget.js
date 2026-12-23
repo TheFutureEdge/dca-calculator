@@ -1,6 +1,6 @@
 import { scenarioChanges, calculate } from './index.js'
 
-const money = (n,precise=false) => n.toLocaleString('en-US', {style:'currency',currency:'USD',maximumFractionDigits:precise ? 6 : 2})
+const money = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format
 const decimal = n => n.toLocaleString('en-US',{maximumFractionDigits:8})
 function input(key,label,value,compact=false) {
   const field = `<input type="number" autocomplete="off" inputmode="decimal" step="any" name="${key}" value="${value}" aria-label="${label}" required>`
@@ -51,12 +51,20 @@ function report(r) {
   const difference = Math.abs(r.difference)
   return summary('Final value with DCA', money(r.value),
     difference < .005 ? 'Both paths finish together.' : money(difference) + (r.difference>0?' ahead of':' behind')+' the upfront purchase.',
-    [['Invested',money(r.budget)],['Upfront value',money(r.lump)],['Average cost',money(r.averageCost,true)],['Units bought',decimal(r.units)],['DCA gain / loss',money(r.gain)],['Order costs',money(r.fees)]])+
+    [['Invested',money(r.budget)],['Upfront value',money(r.lump)],['Average cost',money(r.averageCost)],['Units bought',decimal(r.units)],['DCA gain / loss',money(r.gain)],['Order costs',money(r.fees)]])+
     graph(r.rows, 'total', 'lump', 'DCA + cash', 'Upfront', 'Purchase')+
     table('Purchase breakdown',['Order','Price','Units bought','Units held','Average cost','Holdings','Cash left','Upfront value'],
-      r.rows.map(row=>[row.period, money(row.price,true),decimal(row.bought),decimal(row.units),money(row.averageCost,true),money(row.value),money(row.uninvested),money(row.lump)]))
+      r.rows.map(row=>[row.period, money(row.price),decimal(row.bought),decimal(row.units),money(row.averageCost),money(row.value),money(row.uninvested),money(row.lump)]))
 }
 const csvRows = result => result.rows.map(row=>({...row,feePerOrder:result.fees/result.rows.length}))
+const centsText = new Intl.NumberFormat('en-US', {useGrouping:false, minimumFractionDigits:2, maximumFractionDigits:2}).format
+export function reportCsv(result) {
+  const rows = csvRows(result)
+  const keys = Object.keys(rows[0])
+  const quantities = new Set(['period', 'units', 'bought'])
+  const cell = (row, key) => quantities.has(key) ? row[key] : centsText(row[key])
+  return [keys.join(','), ...rows.map(row => keys.map(key => cell(row, key)).join(','))].join('\r\n')
+}
 
 export function renderCalculator() {
   const initial = examples[0][1]
@@ -107,9 +115,7 @@ export function mountCalculator(root) {
     if (button === download) {
       const result = update()
       if (!result) return
-      const rows = csvRows(result)
-      const keys = Object.keys(rows[0])
-      const csv = [keys.join(','),...rows.map(row=>keys.map(key=>row[key]).join(','))].join('\r\n')
+      const csv = reportCsv(result)
       const a = document.createElement('a')
       a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
       a.download = 'dca-calculator.csv'
