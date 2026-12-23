@@ -24,3 +24,20 @@ export function calculate({ amount, fee = 0, prices } = {}) {
   return { budget, units, averageCost, value, lump, fees:fee * prices.length, gain:value - budget,
     difference:value - lump, rows }
 }
+// Turn the exact model output into comparable metrics without parsing display text.
+export function scenarioChanges(current, pinned) {
+  function values(r) {
+    return [
+      ['Budget', r.budget, '$'],
+      ['Average cost', r.averageCost, '$'],
+      ['Final value', r.value, '$'],
+      ['Versus upfront', r.difference, '$']
+    ]
+  }
+  const saved = pinned ? values(pinned) : []
+  return values(current).map(([label, value, unit], i) => {
+    const before = saved[i]?.[1] ?? null
+    const change = before === null || value === null ? null : value - before
+    return { label, unit, before, value, change }
+  })
+}

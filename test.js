@@ -50,3 +50,15 @@ test('renders a deterministic example with no remote resources',()=>{
   assert.doesNotMatch(html,/NaN|Infinity|undefined|https?:|<script/)
 })
 test('rejects an empty request',()=>assert.throws(()=>calculate(),RangeError))
+import { scenarioChanges } from './index.js'
+test('compare raw model results with a pinned scenario without changing either', () => {
+  const current = calculate({amount:500,prices:[100,80,120]})
+  const original = JSON.stringify(current)
+  assert.equal(scenarioChanges(current).length, 4)
+  for (const r of scenarioChanges(current)) {
+    assert.equal(r.change, null)
+    assert.ok(r.value === null || Number.isFinite(r.value))
+  }
+  for (const r of scenarioChanges(current, current)) assert.equal(r.change, r.value === null ? null : 0)
+  assert.equal(JSON.stringify(current), original)
+})

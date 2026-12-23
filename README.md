@@ -5,6 +5,16 @@ Compare regular purchases with investing the same budget upfront. Enter a price 
 [Use the calculator on iPulse AI](https://ipulseai.com/tools/dca-calculator) or [download the offline version](https://github.com/TheFutureEdge/dca-calculator/releases/latest/download/demo.html).
 Save `demo.html` and open it in a browser. The example, model, chart and table run locally. No account, data feed, tracking or server is required. Keep exports private.
 
+## Compare two scenarios
+
+Select **Pin these results** and edit your assumptions. Change the purchase schedule or fee to see what it costs to invest in stages.
+The comparison stays in memory until you clear it or leave the calculator.
+The download still describes the current plan. The module also exports
+`scenarioChanges(current, pinned)` for comparing two calculation results.
+It returns the value, the previous figure and the signed change. A missing
+checkpoint has no numeric change. Dollar amounts use dollars even when
+the underlying model represents a value in cents.
+
 ## How does the purchase price affect the result?
 
 Invest $500 at each of $100, $80 and $120. You buy 5, 6.25 and 4.1667 units. At the last price, those units are worth $1,850. Investing all $1,500 at $100 gives you 15 units worth $1,800. A different price path can reverse the outcome.
